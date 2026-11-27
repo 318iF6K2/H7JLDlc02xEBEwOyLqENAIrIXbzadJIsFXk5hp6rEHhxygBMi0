@@ -1,6 +1,4 @@
-
 const ipCache = new Map();
-
 const COOLDOWN_MS = 5 * 60 * 1000;
 
 export default async function handler(req, res) {
@@ -11,16 +9,12 @@ export default async function handler(req, res) {
   }
 
   try {
-    // Get client IP
     const forwardedFor = req.headers['x-forwarded-for'];
-
     const clientIp = forwardedFor
       ? forwardedFor.split(',')[0].trim()
       : req.socket?.remoteAddress || 'unknown';
 
     const now = Date.now();
-
-    // Check cooldown
     const lastSubmitTime = ipCache.get(clientIp);
 
     if (lastSubmitTime && now - lastSubmitTime < COOLDOWN_MS) {
@@ -33,7 +27,6 @@ export default async function handler(req, res) {
       });
     }
 
-    // Validate input
     const { contact, details } = req.body || {};
 
     if (
@@ -53,20 +46,16 @@ export default async function handler(req, res) {
       });
     }
 
-    // Get webhook
     const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
 
     if (!webhookUrl) {
       console.error('Missing DISCORD_WEBHOOK_URL');
-
       return res.status(500).json({
         message: 'Server configuration error'
       });
     }
 
-    // Discord payload
     const payload = {
-      username: 'Commission Bot',
       embeds: [
         {
           title: 'New Commission Request',
@@ -93,7 +82,6 @@ export default async function handler(req, res) {
       ]
     };
 
-    // Send to Discord
     const discordRes = await fetch(webhookUrl, {
       method: 'POST',
       headers: {
@@ -104,24 +92,19 @@ export default async function handler(req, res) {
 
     if (!discordRes.ok) {
       const errorText = await discordRes.text();
-
       console.error('Discord webhook error:', discordRes.status, errorText);
-
       return res.status(502).json({
         message: 'Failed to send commission request'
       });
     }
 
-    // Save cooldown only after successful delivery
     ipCache.set(clientIp, now);
 
     return res.status(200).json({
       message: 'Success'
     });
-
   } catch (error) {
     console.error('Commission API error:', error);
-
     return res.status(500).json({
       message: 'Internal Server Error'
     });
