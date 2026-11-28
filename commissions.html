@@ -220,8 +220,8 @@
           submitBtn.disabled = true;
           submitBtn.innerText = 'Send Request';
           if (showMessage) {
-            statusMsg.style.color = '#ff6b6b';
-            statusMsg.innerText = `Please wait ${remainingMinutes} minute(s) before sending another request.`;
+            statusMsg.style.color = '#81e0d3';
+            statusMsg.innerText = `Your request was sent! ${remainingMinutes} minute cooldown before sending another.`;
           }
           return true;
         }
