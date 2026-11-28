@@ -14,11 +14,13 @@
     }
 
     body {
-      background-color: #0b132b;
+      background: linear-gradient(180deg, rgba(11, 19, 43, 0.75) 0%, rgba(11, 19, 43, 0.95) 100%),
+                  url('BlueSkies.png') center/cover no-repeat fixed;
       color: #ffffff;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
     }
 
     a {
@@ -60,6 +62,7 @@
 
     .commission-container {
       flex: 1;
+      width: 100%;
       max-width: 650px;
       margin: 120px auto 60px auto;
       padding: 40px;
@@ -208,15 +211,18 @@
     const submitBtn = document.getElementById('submitBtn');
     const COOLDOWN_TIME = 5 * 60 * 1000;
 
-    function checkCooldown() {
+    function checkCooldown(showMessage = true) {
       const lastSubmit = localStorage.getItem('lastCommissionTime');
       if (lastSubmit) {
         const timePassed = Date.now() - parseInt(lastSubmit, 10);
         if (timePassed < COOLDOWN_TIME) {
           const remainingMinutes = Math.ceil((COOLDOWN_TIME - timePassed) / 60000);
           submitBtn.disabled = true;
-          statusMsg.style.color = '#ff6b6b';
-          statusMsg.innerText = `Please wait ${remainingMinutes} minute(s) before sending another request.`;
+          submitBtn.innerText = 'Send Request';
+          if (showMessage) {
+            statusMsg.style.color = '#ff6b6b';
+            statusMsg.innerText = `Please wait ${remainingMinutes} minute(s) before sending another request.`;
+          }
           return true;
         }
       }
@@ -230,7 +236,7 @@
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
 
-      if (checkCooldown()) return;
+      if (checkCooldown(true)) return;
 
       const contact = document.getElementById('contactInfo').value.trim();
       const details = document.getElementById('details').value.trim();
@@ -257,17 +263,17 @@
           statusMsg.style.color = '#4efaaf';
           statusMsg.innerText = 'Request submitted successfully!';
           form.reset();
-          checkCooldown();
+          checkCooldown(false);
         } else {
           if (response.status === 429) {
             localStorage.setItem('lastCommissionTime', Date.now().toString());
-            checkCooldown();
+            checkCooldown(true);
           } else {
             submitBtn.disabled = false;
             submitBtn.innerText = 'Send Request';
+            statusMsg.style.color = '#ff6b6b';
+            statusMsg.innerText = result.message || 'Failed to send request.';
           }
-          statusMsg.style.color = '#ff6b6b';
-          statusMsg.innerText = result.message || 'Failed to send request.';
         }
       } catch (err) {
         submitBtn.disabled = false;
