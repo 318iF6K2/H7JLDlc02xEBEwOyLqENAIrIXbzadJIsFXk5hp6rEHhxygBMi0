@@ -229,8 +229,8 @@
           submitBtn.disabled = true;
           submitBtn.innerText = 'Send Request';
           if (showCooldownMessage) {
-             statusMsg.style.color = '#4efaaf';
-             statusMsg.innerText = 'Request submitted successfully!';
+            statusMsg.style.color = '#ff6b6b';
+            statusMsg.innerText = `Please wait ${remainingMinutes} minute(s) before sending another request.`;
           }
           return true;
         }
@@ -243,7 +243,9 @@
 
     async function checkCommissionStatus() {
       try {
-        const res = await fetch(`${API_BASE}/api/commission-status`);
+        const res = await fetch(`${API_BASE}/api/commission-status`, {
+          method: 'GET'
+        });
         if (res.ok) {
           const data = await res.json();
           commissionsClosed = Boolean(data.closed);
