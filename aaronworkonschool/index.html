@@ -522,6 +522,12 @@
       npcImg.onerror = () => { npcImgLoaded = false; };
       npcImg.src = 'https://crazyben.dev/lowkGideon2.png';
 
+      const carImg = new Image();
+      let carImgLoaded = false;
+      carImg.onload = () => { carImgLoaded = true; };
+      carImg.onerror = () => { carImgLoaded = false; };
+      carImg.src = 'https://crazyben.dev/lowkCar.png';
+
       // =====================================================================
       // 3. WORLD GENERATION (BIG 3600 x 3600 CITY MAP)
       // =====================================================================
@@ -1424,6 +1430,20 @@
         ctx.save();
         ctx.translate(c.x, c.y);
         ctx.rotate(c.angle);
+
+        if (carImgLoaded) {
+          ctx.drawImage(carImg, -c.w / 2, -c.h / 2, c.w, c.h);
+          if (c === player.inCar && playerImgLoaded) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(0, 0, 10, 0, Math.PI * 2);
+            ctx.clip();
+            ctx.drawImage(playerImg, -10, -10, 20, 20);
+            ctx.restore();
+          }
+          ctx.restore();
+          return;
+        }
 
         // Ground shadow
         ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
